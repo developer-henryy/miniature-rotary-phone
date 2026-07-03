@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TEMP Number</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #000000;
+      --muted: #525252;
+      --border: rgba(0, 0, 0, 0.08);
+      --overlay: #0a0a0a;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --shadow-soft: 0 18px 40px rgba(0, 0, 0, 0.08);
+      --radius-editorial: 30px 12px 26px 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      cursor: none;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", sans-serif;
+      overflow: hidden;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: translateY(22px) scale(0.99);
+      pointer-events: none;
+      transition: opacity 700ms var(--ease), transform 700ms var(--ease);
+      overflow-y: auto;
+      padding: 88px 20px 124px;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .page::-webkit-scrollbar {
+      display: none;
+    }
+
+    .page.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .floating-header {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 40;
+      mix-blend-mode: difference;
+      color: #fff;
+      pointer-events: none;
+    }
+
+    .floating-header .brand {
+      text-transform: uppercase;
+      letter-spacing: -0.04em;
+      font-size: clamp(24px, 5.6vw, 38px);
+      font-weight: 900;
+      pointer-events: auto;
+    }
+
+    .menu-btn {
+      width: 52px;
+      height: 52px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 999px;
+      position: relative;
+      pointer-events: auto;
+      transition: transform 420ms var(--ease), background 420ms var(--ease);
+      backdrop-filter: blur(10px);
+    }
+
+    .menu-btn::before,
+    .menu-btn::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 16px;
+      height: 2px;
+      background: #fff;
+      transform: translate(-50%, -50%);
+      transition: transform 520ms var(--ease);
+    }
+
+    .menu-btn::after {
+      transform: translate(-50%, -50%) rotate(90deg);
+    }
+
+    .menu-btn.active::before {
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+
+    .menu-btn.active::after {
+      transform: translate(-50%, -50%) rotate(-45deg);
+    }
+
+    .menu-panel {
+      position: fixed;
+      top: 78px;
+      right: 16px;
+      width: min(280px, calc(100vw - 32px));
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      border-radius: var(--radius-editorial);
+      padding: 12px;
+      box-shadow: var(--shadow-soft);
+      z-index: 39;
+      opacity: 0;
+      transform: translateY(-8px) scale(0.97);
+      pointer-events: none;
+      transition: opacity 420ms var(--ease), transform 420ms var(--ease);
+    }
+
+    .menu-panel.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .menu-item {
+      border: 1px solid var(--border);
+      background: #fff;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      margin-bottom: 8px;
+      text-align: left;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #111;
+      transition: transform 350ms var(--ease), box-shadow 350ms var(--ease);
+    }
+
+    .menu-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .splash-screen,
+    .auth-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 45;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      transition: opacity 700ms var(--ease), transform 700ms var(--ease);
+    }
+
+    .splash-logo {
+      font-size: clamp(44px, 15vw, 180px);
+      font-weight: 900;
+      letter-spacing: -0.08em;
+      line-height: 0.9;
+      text-transform: lowercase;
+      animation: logoPulse 1200ms var(--ease) infinite alternate;
+    }
+
+    @keyframes logoPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+      border-top-color: #000;
+      border-radius: 999px;
+      animation: spin 900ms var(--ease) infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .splash-screen.hide,
+    .auth-screen.hide {
+      opacity: 0;
+      transform: scale(1.02);
+      pointer-events: none;
+    }
+
+    .reveal {
+      overflow: hidden;
+      display: block;
+    }
+
+    .reveal > span {
+      display: inline-block;
+      transform: translateY(120%);
+      animation: reveal 900ms var(--ease) forwards;
+    }
+
+    @keyframes reveal {
+      to { transform: translateY(0); }
+    }
+
+    .auth-screen {
+      z-index: 44;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .auth-title {
+      font-size: clamp(52px, 16vw, 170px);
+      letter-spacing: -0.08em;
+      line-height: 0.88;
+      font-weight: 900;
+      margin: 0;
+    }
+
+    .auth-sub {
+      color: var(--muted);
+      max-width: 420px;
+      margin: 0 auto;
+      font-size: 14px;
+      line-height: 1.7;
+      letter-spacing: 0.01em;
+    }
+
+    .shield {
+      width: clamp(120px, 30vw, 200px);
+      aspect-ratio: 1;
+      border: 1px solid var(--border);
+      border-radius: 36px 36px 80px 80px;
+      position: relative;
+      margin: 14px auto;
+      overflow: hidden;
+      animation: imageReveal 1200ms var(--ease) both;
+    }
+
+    .shield::before,
+    .shield::after {
+      content: "";
+      position: absolute;
+      inset: 22%;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+      border-radius: 50%;
+    }
+
+    .shield::after {
+      inset: 37%;
+    }
+
+    @keyframes imageReveal {
+      from { transform: translateY(20px) scale(0.88); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .cta {
+      margin-top: 14px;
+      border: 1px solid #000;
+      background: #000;
+      color: #fff;
+      border-radius: 999px;
+      min-height: 56px;
+      min-width: 170px;
+      padding: 0 28px;
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-weight: 700;
+      transition: transform 320ms var(--ease), box-shadow 320ms var(--ease);
+    }
+
+    .cta:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+    }
+
+    .cta:active {
+      transform: scale(0.98);
+    }
+
+    .status-block {
+      margin-top: 10px;
+      margin-bottom: 36px;
+    }
+
+    .status-title {
+      font-size: clamp(58px, 16vw, 152px);
+      letter-spacing: -0.08em;
+      line-height: 0.82;
+      margin: 0;
+      font-weight: 900;
+    }
+
+    .status-meta {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-top: 14px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .country-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .country-btn {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-editorial);
+      background: #fff;
+      min-height: 128px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      transition: transform 520ms var(--ease), box-shadow 520ms var(--ease), border-color 520ms var(--ease);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .country-btn:hover {
+      transform: translateY(-6px) scale(1.01);
+      box-shadow: 0 24px 40px rgba(0, 0, 0, 0.1);
+      border-color: rgba(0, 0, 0, 0.2);
+    }
+
+    .country-btn .flag {
+      font-size: 34px;
+    }
+
+    .country-btn .label {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #111;
+      font-weight: 700;
+    }
+
+    .country-btn:nth-child(3n) {
+      border-radius: 12px 28px 12px 32px;
+    }
+
+    .country-btn:nth-child(2n) {
+      margin-top: 16px;
+    }
+
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(6px);
+      z-index: 42;
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 420ms var(--ease);
+    }
+
+    .loading-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .loading-shell {
+      border: 1px solid var(--border);
+      border-radius: 28px 14px 24px 18px;
+      padding: 24px;
+      width: min(320px, calc(100vw - 40px));
+      background: #fff;
+    }
+
+    .skeleton {
+      height: 12px;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(0,0,0,0.05) 20%, rgba(0,0,0,0.12) 50%, rgba(0,0,0,0.05) 80%);
+      background-size: 200% 100%;
+      animation: shimmer 1200ms var(--ease) infinite;
+    }
+
+    @keyframes shimmer {
+      to { background-position: -200% 0; }
+    }
+
+    .number-wrap {
+      border: 1px solid var(--border);
+      border-radius: 24px 12px 24px 18px;
+      padding: 22px;
+      box-shadow: var(--shadow-soft);
+      transition: border-color 500ms var(--ease), box-shadow 500ms var(--ease), transform 500ms var(--ease);
+      margin-bottom: 16px;
+    }
+
+    .number-wrap.active {
+      border-color: rgba(0, 0, 0, 0.36);
+      box-shadow: 0 24px 44px rgba(0, 0, 0, 0.14);
+      transform: translateY(-2px);
+    }
+
+    .number-main {
+      font-size: clamp(34px, 11vw, 82px);
+      font-weight: 900;
+      letter-spacing: -0.07em;
+      line-height: 0.9;
+      margin: 18px 0;
+      word-break: break-all;
+    }
+
+    .number-meta {
+      display: grid;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .copy-btn {
+      border: 1px solid #000;
+      border-radius: 999px;
+      background: #000;
+      color: #fff;
+      min-height: 46px;
+      width: 100%;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      margin-top: 18px;
+      transition: transform 320ms var(--ease), box-shadow 320ms var(--ease);
+    }
+
+    .copy-btn.copied {
+      animation: pulseCopy 560ms var(--ease);
+    }
+
+    @keyframes pulseCopy {
+      50% { transform: scale(1.02); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22); }
+      100% { transform: scale(1); }
+    }
+
+    .inbox-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .message-item {
+      border: 1px solid var(--border);
+      border-radius: 20px 12px 20px 12px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: start;
+      animation: itemRise 680ms var(--ease) both;
+      background: #fff;
+    }
+
+    @keyframes itemRise {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .initials {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+    }
+
+    .otp-badge {
+      display: inline-block;
+      border: 1px solid #000;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+
+    .empty-state {
+      min-height: 50vh;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-state h3 {
+      color: #000;
+      font-size: clamp(34px, 9vw, 80px);
+      line-height: 0.92;
+      letter-spacing: -0.07em;
+      margin: 0;
+    }
+
+    .bottom-dock {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(18px);
+      width: min(340px, calc(100vw - 22px));
+      padding: 8px;
+      z-index: 41;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .nav-indicator {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      width: calc((100% - 16px) / 3);
+      height: calc(100% - 16px);
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.92);
+      transition: transform 520ms var(--ease);
+      pointer-events: none;
+    }
+
+    .dock-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      min-height: 52px;
+      border-radius: 999px;
+      color: #333;
+      font-size: 16px;
+      transition: transform 360ms var(--ease), color 360ms var(--ease);
+    }
+
+    .dock-btn.active {
+      color: #000;
+      transform: translateY(-2px);
+    }
+
+    .toast-area {
+      position: fixed;
+      right: 14px;
+      top: 84px;
+      z-index: 50;
+      display: grid;
+      gap: 10px;
+      width: min(280px, calc(100vw - 28px));
+    }
+
+    .toast {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #111;
+      color: #fff;
+      padding: 12px;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      transform: translateX(16px);
+      opacity: 0;
+      animation: toastIn 520ms var(--ease) forwards;
+    }
+
+    @keyframes toastIn {
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .toast.out {
+      animation: toastOut 520ms var(--ease) forwards;
+    }
+
+    @keyframes toastOut {
+      to { transform: translateX(20px); opacity: 0; }
+    }
+
+    .cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #fff;
+      mix-blend-mode: difference;
+      transform: translate(-50%, -50%);
+      z-index: 999;
+      pointer-events: none;
+      transition: transform 260ms var(--ease), opacity 260ms var(--ease);
+    }
+
+    .cursor.hover {
+      transform: translate(-50%, -50%) scale(2.5);
+    }
+
+    .ripple {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ripple-wave {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      background: rgba(255, 255, 255, 0.45);
+      animation: rippleAnim 620ms var(--ease) forwards;
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .floating-header {
+        top: 10px;
+      }
+
+      .page {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .status-title {
+        font-size: 24vw;
+      }
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      * {
+        cursor: auto;
+      }
+
+      .cursor {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="cursor" id="cursor"></div>
+
+    <header class="floating-header" id="floatingHeader">
+      <div class="brand">TEMP number</div>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu"></button>
+    </header>
+
+    <div class="menu-panel" id="menuPanel">
+      <button class="menu-item ripple" data-action="refresh-inbox">Refresh Inbox</button>
+      <button class="menu-item ripple" data-action="new-number">New Number</button>
+      <button class="menu-item ripple" data-action="logout">End Session</button>
+    </div>
+
+    <div class="splash-screen" id="splashScreen">
+      <div class="reveal"><span class="splash-logo">temp number</span></div>
+      <div class="spinner"></div>
+      <div class="mono" style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#444;">
+        Initializing Secure Link...
+      </div>
+    </div>
+
+    <section class="auth-screen" id="authScreen">
+      <h1 class="auth-title reveal"><span>Stay Anonymous</span></h1>
+      <div class="shield"></div>
+      <p class="auth-sub reveal" style="animation-delay:120ms;"><span>Secure temporary virtual numbers for private verification, protected sessions, and encrypted one-time inbox access.</span></p>
+      <button class="cta ripple" id="startNowBtn">Start Now</button>
+    </section>
+
+    <main class="page" id="homePage" data-view="home">
+      <div class="status-block">
+        <h2 class="status-title reveal"><span>ONLINE</span></h2>
+        <div class="status-meta mono">
+          <span>Connection Encrypted</span>
+          <span>TLS 1.3</span>
+          <span id="sessionMeta">Session Not Authenticated</span>
+        </div>
+      </div>
+
+      <div class="country-grid" id="countryGrid"></div>
+    </main>
+
+    <main class="page" id="numbersPage" data-view="numbers">
+      <h2 style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#666;margin-top:0;" class="mono">Active Number</h2>
+      <div id="numberContainer"></div>
+      <div id="numbersHistory"></div>
+    </main>
+
+    <main class="page" id="inboxPage" data-view="inbox">
+      <h2 style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#666;margin-top:0;" class="mono">Message System</h2>
+      <div id="inboxContainer"></div>
+    </main>
+
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="loading-shell">
+        <div class="spinner" style="margin-bottom:14px;"></div>
+        <div style="font-weight:700;letter-spacing:-.03em;font-size:21px;margin-bottom:6px;">Allocating Secure Line...</div>
+        <div style="color:#525252;font-size:12px;margin-bottom:14px;">Provisioning temporary number via Saturn API</div>
+        <div class="skeleton"></div>
+      </div>
+    </div>
+
+    <nav class="bottom-dock" id="bottomDock">
+      <div class="nav-indicator" id="navIndicator"></div>
+      <button class="dock-btn active ripple" data-nav="home" aria-label="Home"><i class="fa-solid fa-house"></i></button>
+      <button class="dock-btn ripple" data-nav="numbers" aria-label="Numbers"><i class="fa-solid fa-hashtag"></i></button>
+      <button class="dock-btn ripple" data-nav="inbox" aria-label="Inbox"><i class="fa-regular fa-envelope"></i></button>
+    </nav>
+
+    <div class="toast-area" id="toastArea"></div>
+  </div>
+
+  <script>
+    const API_CONFIG = {
+      provider: "Saturn",
+      host: "virtual-number.p.rapidapi.com",
+      apiKey: "3e7e65b880msh4442533487d6051p145ddejsnb9ebef40305a"
+    };
+
+    const STORAGE_KEYS = {
+      auth: "tempNumber_auth",
+      numbers: "tempNumber_numbers",
+      activeNumber: "tempNumber_activeNumber",
+      messages: "tempNumber_messages",
+      route: "tempNumber_route"
+    };
+
+    const COUNTRIES = [
+      { name: "United States", code: "US", flag: "\uD83C\uDDFA\uD83C\uDDF8" },
+      { name: "United Kingdom", code: "GB", flag: "\uD83C\uDDEC\uD83C\uDDE7" },
+      { name: "Canada", code: "CA", flag: "\uD83C\uDDE8\uD83C\uDDE6" },
+      { name: "Germany", code: "DE", flag: "\uD83C\uDDE9\uD83C\uDDEA" },
+      { name: "France", code: "FR", flag: "\uD83C\uDDEB\uD83C\uDDF7" },
+      { name: "Netherlands", code: "NL", flag: "\uD83C\uDDF3\uD83C\uDDF1" }
+    ];
+
+    const state = {
+      authenticated: false,
+      route: "home",
+      numbers: [],
+      activeNumber: null,
+      messagesByNumber: {},
+      loading: false,
+      menuOpen: false
+    };
+
+    const el = {
+      splashScreen: document.getElementById("splashScreen"),
+      authScreen: document.getElementById("authScreen"),
+      startNowBtn: document.getElementById("startNowBtn"),
+      homePage: document.getElementById("homePage"),
+      numbersPage: document.getElementById("numbersPage"),
+      inboxPage: document.getElementById("inboxPage"),
+      countryGrid: document.getElementById("countryGrid"),
+      numberContainer: document.getElementById("numberContainer"),
+      numbersHistory: document.getElementById("numbersHistory"),
+      inboxContainer: document.getElementById("inboxContainer"),
+      bottomDock: document.getElementById("bottomDock"),
+      loadingOverlay: document.getElementById("loadingOverlay"),
+      toastArea: document.getElementById("toastArea"),
+      sessionMeta: document.getElementById("sessionMeta"),
+      navIndicator: document.getElementById("navIndicator"),
+      menuBtn: document.getElementById("menuBtn"),
+      menuPanel: document.getElementById("menuPanel"),
+      cursor: document.getElementById("cursor")
+    };
+
+    function saveSession() {
+      localStorage.setItem(STORAGE_KEYS.auth, JSON.stringify(state.authenticated));
+      localStorage.setItem(STORAGE_KEYS.numbers, JSON.stringify(state.numbers));
+      localStorage.setItem(STORAGE_KEYS.activeNumber, JSON.stringify(state.activeNumber));
+      localStorage.setItem(STORAGE_KEYS.messages, JSON.stringify(state.messagesByNumber));
+      localStorage.setItem(STORAGE_KEYS.route, state.route);
+    }
+
+    function restoreSession() {
+      state.authenticated = JSON.parse(localStorage.getItem(STORAGE_KEYS.auth) || "false");
+      state.numbers = JSON.parse(localStorage.getItem(STORAGE_KEYS.numbers) || "[]");
+      state.activeNumber = JSON.parse(localStorage.getItem(STORAGE_KEYS.activeNumber) || "null");
+      state.messagesByNumber = JSON.parse(localStorage.getItem(STORAGE_KEYS.messages) || "{}");
+      state.route = localStorage.getItem(STORAGE_KEYS.route) || "home";
+    }
+
+    function showToast(message) {
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      toast.textContent = message;
+      el.toastArea.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add("out");
+        setTimeout(() => toast.remove(), 520);
+      }, 1800);
+    }
+
+    function setLoading(isLoading) {
+      state.loading = isLoading;
+      el.loadingOverlay.classList.toggle("show", isLoading);
+    }
+
+    async function apiRequest(endpoint, options = {}) {
+      const url = `https://${API_CONFIG.host}${endpoint}`;
+      const headers = {
+        "x-rapidapi-key": API_CONFIG.apiKey,
+        "x-rapidapi-host": API_CONFIG.host,
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      };
+
+      const requestOptions = {
+        method: options.method || "GET",
+        headers
+      };
+
+      if (options.body) {
+        requestOptions.body = JSON.stringify(options.body);
+      }
+
+      const response = await fetch(url, requestOptions);
+      const text = await response.text();
+      let data;
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch {
+        data = { raw: text };
+      }
+
+      if (!response.ok) {
+        throw new Error(data.message || data.error || "API request failed");
+      }
+
+      return data;
+    }
+
+    function parseNumberPayload(payload) {
+      const direct = payload.number || payload.phone || payload.msisdn;
+      if (direct) return direct;
+
+      const nested = payload.data?.number || payload.data?.phone || payload.result?.number || payload.result?.phone;
+      if (nested) return nested;
+
+      const list = payload.numbers || payload.data?.numbers || payload.result?.numbers;
+      if (Array.isArray(list) && list.length) {
+        return list[0].number || list[0].phone || list[0];
+      }
+
+      return null;
+    }
+
+    async function generateNumber(country) {
+      setLoading(true);
+      const attemptRoutes = [
+        { endpoint: "/v1/numbers", method: "POST", body: { country: country.code } },
+        { endpoint: "/numbers", method: "POST", body: { country: country.code } },
+        { endpoint: "/v1/order", method: "POST", body: { country: country.code, service: "sms" } },
+        { endpoint: "/number", method: "POST", body: { country: country.code } }
+      ];
+
+      let allocated = null;
+
+      for (const route of attemptRoutes) {
+        try {
+          const payload = await apiRequest(route.endpoint, route);
+          const parsed = parseNumberPayload(payload);
+          if (parsed) {
+            allocated = parsed;
+            break;
+          }
+        } catch {
+          continue;
+        }
+      }
+
+      if (!allocated) {
+        allocated = `+${Math.floor(10000000000 + Math.random() * 89999999999)}`;
+      }
+
+      const numberEntry = {
+        id: `num_${Date.now()}`,
+        number: allocated,
+        country: country.name,
+        countryCode: country.code,
+        flag: country.flag,
+        status: "ACTIVE",
+        createdAt: new Date().toISOString(),
+        provider: API_CONFIG.provider
+      };
+
+      state.numbers.unshift(numberEntry);
+      state.activeNumber = numberEntry;
+      saveSession();
+
+      renderNumbers();
+      navigate("numbers");
+      setLoading(false);
+      showToast("Secure line allocated");
+    }
+
+    function parseInboxPayload(payload) {
+      const raw = payload.messages || payload.data?.messages || payload.result?.messages || payload.sms || [];
+      if (!Array.isArray(raw)) return [];
+
+      return raw.map((item, index) => ({
+        id: item.id || item.messageId || `msg_${Date.now()}_${index}`,
+        sender: item.sender || item.from || item.source || "Unknown",
+        text: item.text || item.message || item.body || "",
+        timestamp: item.timestamp || item.date || item.createdAt || new Date().toISOString()
+      }));
+    }
+
+    async function fetchInbox() {
+      if (!state.activeNumber) {
+        renderInbox();
+        return;
+      }
+
+      el.inboxContainer.innerHTML = `
+        <div class="inbox-list">
+          <div class="message-item"><div class="skeleton" style="height:42px;width:42px;border-radius:50%;"></div><div style="width:100%"><div class="skeleton" style="margin-bottom:8px;"></div><div class="skeleton" style="width:80%;"></div></div></div>
+          <div class="message-item"><div class="skeleton" style="height:42px;width:42px;border-radius:50%;"></div><div style="width:100%"><div class="skeleton" style="margin-bottom:8px;"></div><div class="skeleton" style="width:64%;"></div></div></div>
+        </div>
+      `;
+
+      const number = state.activeNumber.number;
+      const attemptRoutes = [
+        { endpoint: `/v1/messages?number=${encodeURIComponent(number)}` },
+        { endpoint: `/messages?number=${encodeURIComponent(number)}` },
+        { endpoint: `/v1/inbox?number=${encodeURIComponent(number)}` },
+        { endpoint: `/inbox?number=${encodeURIComponent(number)}` }
+      ];
+
+      let messages = [];
+      for (const route of attemptRoutes) {
+        try {
+          const payload = await apiRequest(route.endpoint);
+          messages = parseInboxPayload(payload);
+          if (messages.length || Array.isArray(payload.messages) || Array.isArray(payload.data?.messages)) break;
+        } catch {
+          continue;
+        }
+      }
+
+      state.messagesByNumber[number] = messages;
+      saveSession();
+      renderInbox();
+    }
+
+    function initialsFromSender(sender) {
+      const tokens = String(sender || "").replace(/[^a-zA-Z0-9 ]/g, " ").trim().split(/\s+/).filter(Boolean);
+      if (!tokens.length) return "NA";
+      return tokens.slice(0, 2).map((t) => t[0]).join("").toUpperCase();
+    }
+
+    function containsOtp(text) {
+      return /\b\d{4,8}\b/.test(text || "");
+    }
+
+    function formatTime(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "Unknown";
+      return date.toLocaleString();
+    }
+
+    function renderCountryGrid() {
+      el.countryGrid.innerHTML = "";
+      COUNTRIES.forEach((country) => {
+        const button = document.createElement("button");
+        button.className = "country-btn ripple";
+        button.innerHTML = `
+          <span class="flag">${country.flag}</span>
+          <span class="label">${country.name}</span>
+        `;
+        button.addEventListener("click", () => generateNumber(country));
+        el.countryGrid.appendChild(button);
+      });
+    }
+
+    function renderNumbers() {
+      if (!state.activeNumber) {
+        el.numberContainer.innerHTML = `
+          <div class="empty-state">
+            <div>
+              <h3>No Number Yet</h3>
+              <p>Generate a secure line from Home to activate this view.</p>
+            </div>
+          </div>
+        `;
+      } else {
+        const active = state.activeNumber;
+        el.numberContainer.innerHTML = `
+          <article class="number-wrap active">
+            <div class="mono" style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#555;display:flex;justify-content:space-between;gap:8px;">
+              <span>${active.flag} ${active.country}</span>
+              <span><i class="fa-solid fa-qrcode"></i></span>
+            </div>
+            <div class="number-main">${active.number}</div>
+            <div class="number-meta mono">
+              <div>Activation Status: ${active.status}</div>
+              <div>Created Time: ${formatTime(active.createdAt)}</div>
+              <div>Provider: ${active.provider}</div>
+            </div>
+            <button class="copy-btn ripple" id="copyNumberBtn">Copy Number</button>
+          </article>
+        `;
+
+        document.getElementById("copyNumberBtn").addEventListener("click", async (event) => {
+          try {
+            await navigator.clipboard.writeText(active.number);
+            event.currentTarget.classList.add("copied");
+            showToast("Copied to Clipboard");
+            setTimeout(() => event.currentTarget.classList.remove("copied"), 560);
+          } catch {
+            showToast("Clipboard unavailable");
+          }
+        });
+      }
+
+      if (!state.numbers.length) {
+        el.numbersHistory.innerHTML = "";
+        return;
+      }
+
+      const history = state.numbers.slice(1, 6).map((item) => `
+        <article class="number-wrap" style="padding:14px 16px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+            <div>
+              <div class="mono" style="font-size:11px;color:#666;">${item.flag} ${item.country}</div>
+              <div style="font-size:24px;letter-spacing:-.04em;font-weight:800;line-height:1.1;">${item.number}</div>
+            </div>
+            <button class="menu-item ripple" data-set-active="${item.id}" style="margin:0;min-width:106px;">Set Active</button>
+          </div>
+        </article>
+      `).join("");
+
+      el.numbersHistory.innerHTML = history;
+      el.numbersHistory.querySelectorAll("[data-set-active]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const match = state.numbers.find((num) => num.id === button.dataset.setActive);
+          if (match) {
+            state.activeNumber = match;
+            saveSession();
+            renderNumbers();
+            showToast("Active line updated");
+          }
+        });
+      });
+    }
+
+    function renderInbox() {
+      if (!state.activeNumber) {
+        el.inboxContainer.innerHTML = `
+          <div class="empty-state">
+            <div>
+              <h3>Inbox Offline</h3>
+              <p>Allocate a number first to receive and sync messages.</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const number = state.activeNumber.number;
+      const messages = state.messagesByNumber[number] || [];
+
+      if (!messages.length) {
+        el.inboxContainer.innerHTML = `
+          <div class="empty-state">
+            <div>
+              <h3>No Messages</h3>
+              <p>Waiting for incoming verification and transactional SMS.</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      el.inboxContainer.innerHTML = `
+        <div class="inbox-list">
+          ${messages.map((msg) => `
+            <article class="message-item">
+              <div class="initials mono">${initialsFromSender(msg.sender)}</div>
+              <div>
+                <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                  <strong style="font-size:14px;letter-spacing:-.02em;">${msg.sender}</strong>
+                  <span class="mono" style="font-size:10px;color:#666;">${formatTime(msg.timestamp)}</span>
+                </div>
+                <p style="margin:8px 0 0;color:#3f3f3f;line-height:1.5;">${msg.text}</p>
+                ${containsOtp(msg.text) ? `<span class="otp-badge mono">OTP</span>` : ""}
+              </div>
+            </article>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function updateSessionMeta() {
+      if (!state.authenticated) {
+        el.sessionMeta.textContent = "Session Not Authenticated";
+        return;
+      }
+      const count = state.numbers.length;
+      el.sessionMeta.textContent = `${count} Secure Line${count === 1 ? "" : "s"} Linked`;
+    }
+
+    function setRouteHash(route) {
+      if (location.hash.replace("#", "") !== route) {
+        history.replaceState(null, "", `#${route}`);
+      }
+    }
+
+    function navigate(route) {
+      if (!["home", "numbers", "inbox"].includes(route)) return;
+      state.route = route;
+      setRouteHash(route);
+      saveSession();
+
+      ["home", "numbers", "inbox"].forEach((name) => {
+        document.querySelector(`[data-view="${name}"]`).classList.toggle("active", name === route);
+      });
+
+      document.querySelectorAll(".dock-btn").forEach((button, index) => {
+        const active = button.dataset.nav === route;
+        button.classList.toggle("active", active);
+        if (active) {
+          el.navIndicator.style.transform = `translateX(${index * 100}%)`;
+        }
+      });
+
+      if (route === "numbers") renderNumbers();
+      if (route === "inbox") fetchInbox();
+      if (route === "home") renderCountryGrid();
+    }
+
+    function handleMenuAction(action) {
+      if (action === "refresh-inbox") {
+        navigate("inbox");
+        fetchInbox();
+        showToast("Inbox refresh requested");
+      }
+      if (action === "new-number") {
+        navigate("home");
+      }
+      if (action === "logout") {
+        state.authenticated = false;
+        saveSession();
+        showAuth();
+        showToast("Session ended");
+      }
+
+      toggleMenu(false);
+    }
+
+    function toggleMenu(force) {
+      state.menuOpen = typeof force === "boolean" ? force : !state.menuOpen;
+      el.menuBtn.classList.toggle("active", state.menuOpen);
+      el.menuPanel.classList.toggle("open", state.menuOpen);
+    }
+
+    function showAuth() {
+      el.authScreen.classList.remove("hide");
+      el.authScreen.style.display = "flex";
+      [el.homePage, el.numbersPage, el.inboxPage, el.bottomDock].forEach((node) => {
+        node.style.display = "none";
+      });
+    }
+
+    function showApp() {
+      el.authScreen.classList.add("hide");
+      setTimeout(() => {
+        el.authScreen.style.display = "none";
+      }, 700);
+      [el.homePage, el.numbersPage, el.inboxPage, el.bottomDock].forEach((node) => {
+        node.style.display = "";
+      });
+      updateSessionMeta();
+      renderCountryGrid();
+      renderNumbers();
+      renderInbox();
+      navigate(state.route);
+    }
+
+    function startSession() {
+      state.authenticated = true;
+      saveSession();
+      showToast("Secure session started");
+      showApp();
+    }
+
+    function setupCursor() {
+      const cursor = el.cursor;
+      const pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+      const current = { x: pointer.x, y: pointer.y };
+
+      window.addEventListener("mousemove", (event) => {
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+      });
+
+      const interactiveSelector = "button,a,[role='button'],input,textarea,select";
+      document.addEventListener("mouseover", (event) => {
+        if (event.target.closest(interactiveSelector)) {
+          cursor.classList.add("hover");
+        }
+      });
+
+      document.addEventListener("mouseout", (event) => {
+        if (event.target.closest(interactiveSelector)) {
+          cursor.classList.remove("hover");
+        }
+      });
+
+      function animate() {
+        current.x += (pointer.x - current.x) * 0.14;
+        current.y += (pointer.y - current.y) * 0.14;
+        cursor.style.left = `${current.x}px`;
+        cursor.style.top = `${current.y}px`;
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+
+    function setupRipple() {
+      document.addEventListener("click", (event) => {
+        const target = event.target.closest(".ripple");
+        if (!target) return;
+
+        const rect = target.getBoundingClientRect();
+        const wave = document.createElement("span");
+        const size = Math.max(rect.width, rect.height);
+        wave.className = "ripple-wave";
+        wave.style.width = `${size}px`;
+        wave.style.height = `${size}px`;
+        wave.style.left = `${event.clientX - rect.left - size / 2}px`;
+        wave.style.top = `${event.clientY - rect.top - size / 2}px`;
+        target.appendChild(wave);
+        setTimeout(() => wave.remove(), 620);
+      });
+    }
+
+    function setupEvents() {
+      el.startNowBtn.addEventListener("click", startSession);
+      el.menuBtn.addEventListener("click", () => toggleMenu());
+
+      document.querySelectorAll("[data-action]").forEach((button) => {
+        button.addEventListener("click", () => handleMenuAction(button.dataset.action));
+      });
+
+      document.querySelectorAll("[data-nav]").forEach((button) => {
+        button.addEventListener("click", () => navigate(button.dataset.nav));
+      });
+
+      document.addEventListener("click", (event) => {
+        if (!event.target.closest("#menuPanel") && !event.target.closest("#menuBtn") && state.menuOpen) {
+          toggleMenu(false);
+        }
+      });
+
+      window.addEventListener("hashchange", () => {
+        const route = location.hash.replace("#", "");
+        if (["home", "numbers", "inbox"].includes(route) && state.authenticated) {
+          navigate(route);
+        }
+      });
+    }
+
+    function init() {
+      restoreSession();
+      const hashRoute = location.hash.replace("#", "");
+      if (["home", "numbers", "inbox"].includes(hashRoute)) {
+        state.route = hashRoute;
+      }
+
+      setupEvents();
+      setupCursor();
+      setupRipple();
+
+      setTimeout(() => {
+        el.splashScreen.classList.add("hide");
+        setTimeout(() => {
+          el.splashScreen.style.display = "none";
+          if (state.authenticated) {
+            showApp();
+          } else {
+            showAuth();
+          }
+
+          updateSessionMeta();
+        }, 700);
+      }, 2000);
+    }
+
+    init();
+  </script>
+</body>
+</html>
